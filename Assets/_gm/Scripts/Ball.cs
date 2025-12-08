@@ -1,21 +1,16 @@
-
-using UnityEditor.Experimental.GraphView;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 
-public class BallControl : MonoBehaviour
+public class Ball : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    Vector2 direction;
+    private Vector2 direction;
     float speed = 300.0f;
-    public Rigidbody2D aiPadel;
+    private Rigidbody2D rb;
 
-    public Rigidbody2D redPadel;
+    public bool isStart = false;
 
-    public bool isStart = false; 
-
-
-    Rigidbody2D rb;
+    public static event System.Action<Triggers> onGoal;
+    public static event System.Action<Triggers, float> onMove;
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -30,19 +25,42 @@ public class BallControl : MonoBehaviour
             isStart = true;
         }
     }
+    // It can be optimized?
 
 
     // Update is called once per frame
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.collider.CompareTag("redPadel") || collision.collider.CompareTag("AIPadel"))
+        if (collision.collider.GetComponent<movePadel>() || collision.collider.GetComponent<AIPaddle>())
         {
             speed = speed + 50;
             rb.linearVelocity = rb.linearVelocity.normalized * speed;
         }
-
     }
+    // It can be optimazes?
+
+
+    void OnTriggerEnter2D(Collider2D collision)
+    {
+        Gates gates = collision.GetComponent<Gates>();
+        if (gates == null) return;
+
+
+        if (gates.gate == Triggers.Red || gates.gate == Triggers.AI)
+        {
+            onGoal?.Invoke(gates.gate == Triggers.Red ? Triggers.AI : Triggers.Red);
+            ResetBall();
+        }
+        else if (gates.gate == Triggers.Mid)
+        {
+            onMove?.Invoke(Triggers.Mid, rb.linearVelocityX);
+        }
+    }
+
+
+
+
     public void ResetBall()
     {
         rb.position = Vector2.zero;
@@ -57,6 +75,5 @@ public class BallControl : MonoBehaviour
         direction = new Vector2(Mathf.Sin(angel), Mathf.Cos(angel)).normalized;
         rb.linearVelocity = direction * speed;
         Debug.Log(direction);
-
     }
 }

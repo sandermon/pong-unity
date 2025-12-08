@@ -9,6 +9,7 @@ public class AIPaddle : MonoBehaviour
     private float xPos;
 
     private bool isCollision = true;
+    private bool aiActive = false;
 
     private Vector2 targetPosition;
 
@@ -19,8 +20,7 @@ public class AIPaddle : MonoBehaviour
 
     void FixedUpdate()
     {
-        // فقط وقتی توپ وارد نصفه زمین AI شد
-        if (ball.position.x > 0)
+        if (aiActive)
         {
 
             if (isCollision)
@@ -36,7 +36,6 @@ public class AIPaddle : MonoBehaviour
 
         }
 
-        // حرکت فیزیکی درست
         rb.MovePosition(
             Vector2.MoveTowards(rb.position, targetPosition, moveSpeed * Time.fixedDeltaTime)
         );
@@ -50,8 +49,28 @@ public class AIPaddle : MonoBehaviour
             targetPosition = new Vector2(xPos, 0);
         }
     }
-        public void ResetAIPadel()
+
+    void OnEnable()
     {
-        rb.position =new Vector2(xPos, 0);
+        Ball.onMove += PaddleMover;
+    }
+
+    void OnDisable()
+    {
+        Ball.onMove -= PaddleMover;
+    }
+
+    void PaddleMover(Triggers mider, float linerspeed)
+    {
+        if (mider == Triggers.Mid && linerspeed >= 0.0001)
+        {
+            aiActive = true;
+        }
+        else
+        {
+            rb.position = new Vector2(xPos, 0);
+            aiActive = false;
+        }
+
     }
 }

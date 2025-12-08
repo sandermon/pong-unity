@@ -29,8 +29,24 @@ public class movePadel : MonoBehaviour
         rb.MovePosition(target);
     }
 
-    public void ResetRedPadel()
+        void OnEnable()
     {
-        rb.position =new Vector2(xPos, 0);
+        Ball.onGoal += UpdateScore;
+
+    }
+
+    void OnDisable()
+    {
+        Ball.onGoal -= UpdateScore;
+
+    }
+
+    void UpdateScore(Triggers scoredTeam)
+    {
+
+        if (scoredTeam == Triggers.AI || scoredTeam == Triggers.Red)
+        {
+            rb.position = new Vector2(xPos, 0);
+        }
     }
 }
